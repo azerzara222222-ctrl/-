@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام إدارة المقاتلين - النادي الرياضي</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef2f3; padding: 20px; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 5px solid #2c3e50; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn { background: #2c3e50; color: white; padding: 12px; border: none; width: 100%; cursor: pointer; border-radius: 8px; margin-top: 10px; font-weight: bold; }
+        #fighterCard { display: none; margin-top: 20px; padding: 20px; border: 2px solid #2c3e50; border-radius: 15px; }
+        .error { color: #c0392b; font-size: 13px; display: none; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        .info-section { background: #fdfdfd; padding: 15px; margin-top: 10px; border-radius: 10px; display: none; text-align: right; border: 1px solid #eee; }
+        .req-section { margin-top: 30px; text-align: right; font-size: 14px; background: #f9f9f9; padding: 15px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>نظام تسجيل الرياضيين</h1>
+    <div id="loginForm">
+        <input type="text" id="username" placeholder="اسم المستخدم (مثال: Ju-Jutsu/Hamza)">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <div id="errorMsg" class="error">خطأ: اسم المستخدم أو كلمة المرور غير صحيحة.</div>
+        <button class="btn" onclick="checkLogin()">دخول للبطاقة</button>
+    </div>
+
+    <div id="fighterCard">
+        <h2 id="nameDisplay"></h2>
+        <div id="detailsDisplay" style="font-weight: bold; color: #555;"></div>
+        <h3>برنامج التدريب الأسبوعي</h3>
+        <table>
+            <tr><th>اليوم</th><th>التوقيت</th><th>النشاط</th></tr>
+            <tr><td>الاثنين</td><td>17:30-19:00</td><td>Kung Fu Wushu Sanda</td></tr>
+            <tr><td>الأربعاء</td><td>17:30-19:00</td><td>Ju Jutsu Niwaza</td></tr>
+            <tr><td>الجمعة</td><td>17:30-19:00</td><td>Mixed martial arts MMA</td></tr>
+        </table>
+        <button class="btn" onclick="toggle('tips')">نصائح البطل</button>
+        <div id="tips" class="info-section">نصيحة: حافظ على الانضباط، والتركيز في الحركات التقنية، ولا تنسَ تمارين الإحماء.</div>
+        <button class="btn" onclick="toggle('tour')">البطولات</button>
+        <div id="tour" class="info-section">معلقة بسبب مشاكل في الاتحادية، ستنطلق بانطلاق الموسم الرياضي.</div>
+    </div>
+
+    <div class="req-section">
+        <h3>📋 متطلبات التسجيل:</h3>
+        <ul>
+            <li>شهادة ميلاد + تصريح أبوي</li>
+            <li>صورتين شمسيتين</li>
+            <li>استمارة تُأخذ من المدرب</li>
+            <li>المبلغ الإجمالي: 800 دج (500 حقوق مدرب + 300 تأمين)</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // قاعدة البيانات لجميع الرياضيين
+    const users = {
+        "Ju-Jutsu/Hamza": "حمزة2018", "Ju-Jutsu/Youssef": "يوسف2013", "Ju-Jutsu/Ayoub": "أيوب2017",
+        "Ju-Jutsu/Moaadh": "معاذ2019", "Ju-Jutsu/Mohamed": "محمد2019", "Ju-Jutsu/Adem": "آدم2019",
+        "Ju-Jutsu/Ishak": "إسحاق2016", "Ju-Jutsu/YoussefL": "لعبشيوسف2013", "Ju-Jutsu/Tadj": "تاج2012",
+        "Ju-Jutsu/Yassine": "ياسين2010", "Ju-Jutsu/Abdallah": "عبدالله2015", "Ju-Jutsu/Abdellatif": "عبداللطيف2018",
+        "Ju-Jutsu/Kholoud": "خلود2014", "Ju-Jutsu/Abdeljalil": "عبدالجليل2018", "Ju-Jutsu/Souhaib": "صهيب2019",
+        "Ju-Jutsu/Younes": "يونس2016", "Ju-Jutsu/Moulay": "مولاي2009", "Ju-Jutsu/Elias": "الياس2012",
+        "Ju-Jutsu/Belhadj": "محمد2015", "Ju-Jutsu/Meflah": "يوسف2010", "Ju-Jutsu/Meddah": "أنس2017",
+        "Ju-Jutsu/Morad": "مراد2014"
+    };
+
+    const data = {
+        "حمزة2018": {name: "بشيري حمزة", belt: "أخضر أسود", group: "B"},
+        "يوسف2013": {name: "قردوبة يوسف", belt: "برتقالي أسود", group: "A"},
+        "أيوب2017": {name: "قردوبة أيوب", belt: "أخضر أسود", group: "B"},
+        "معاذ2019": {name: "لحمر معاذ عبد السميع", belt: "أصفر أسود", group: "B"},
+        "محمد2019": {name: "بيوض محمد عبد الحكيم", belt: "أخضر أسود", group: "B"},
+        "آدم2019": {name: "مهداوي آدم وليد", belt: "أخضر أسود", group: "B"},
+        "إسحاق2016": {name: "بلقرع إسحاق", belt: "أبيض", group: "C"},
+        "لعبشيوسف2013": {name: "لعبش يوسف", belt: "أخضر", group: "A"},
+        "تاج2012": {name: "عبش تاج الدين", belt: "أخضر", group: "A"},
+        "ياسين2010": {name: "عكرمي ياسين", belt: "أخضر", group: "A"},
+        "عبدالله2015": {name: "بن جمعة عبد الله", belt: "أخضر", group: "A"},
+        "عبداللطيف2018": {name: "بركات عبد اللطيف", belt: "رمادي", group: "C"},
+        "خلود2014": {name: "بركات خلود", belt: "أبيض", group: "C"},
+        "عبدالجليل2018": {name: "مباركي عبد الجليل", belt: "برتقالي أسود", group: "B"},
+        "صهيب2019": {name: "بلجيلالي صهيب", belt: "أصفر", group: "C"},
+        "يونس2016": {name: "بن عبد القادر يونس", belt: "برتقالي", group: "B"},
+        "مولاي2009": {name: "بلخادم مولاي عبد المحسن", belt: "أخضر", group: "A"},
+        "الياس2012": {name: "عكرمي الياس", belt: "برتقالي أسود", group: "A"},
+        "محمد2015": {name: "بلحاج محمد", belt: "أبيض", group: "C"},
+        "يوسف2010": {name: "مفلاح يوسف صديق", belt: "أخضر", group: "A"},
+        "أنس2017": {name: "مداح أنس صهيب محمد", belt: "أصفر", group: "C"},
+        "مراد2014": {name: "قردوبة مراد عبد الجليل", belt: "أخضر", group: "A"}
+    };
+
+    function checkLogin() {
+        let u = document.getElementById('username').value.trim();
+        let p = document.getElementById('password').value.trim();
+        if(users[u] === p) {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('fighterCard').style.display = 'block';
+            document.getElementById('nameDisplay').innerText = "أهلاً بك يا بطل: " + data[p].name;
+            document.getElementById('detailsDisplay').innerHTML = `الحزام: ${data[p].belt} | المجموعة: ${data[p].group}`;
+        } else {
+            document.getElementById('errorMsg').style.display = 'block';
+        }
+    }
+
+    function toggle(id) {
+        let el = document.getElementById(id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+</script>
+</body>
+</html>
+
